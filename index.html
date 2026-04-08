@@ -1,0 +1,98 @@
+<!-- File: bricks-balls/index.html -->
+<!-- Arcade Layer - Bricks & Balls Mini-Game -->
+<!-- v1.0.0 - React + Canvas + Vite build -->
+<!--
+    ARCHITECTURE:
+    This is a Vite-built React app that integrates with the Arcade Layer
+    platform via shared-header.js, shared-chat.js, and game-shell.js.
+    
+    In dev mode (npm run dev): Runs standalone without platform scripts.
+    GameShell hooks gracefully degrade — game plays in "free mode."
+    
+    In production (npm run build → copy dist/ to public/games/bricks-balls/):
+    Platform scripts load from relative paths and provide wallet connect,
+    credit economy, spin rewards, chat, and ambient effects.
+    
+    CSS LOAD ORDER:
+    1. Platform CSS (variables, base, components, theme) — prod only
+    2. Vite-injected CSS (src/styles/game.css) — always
+    
+    SCRIPT LOAD ORDER:
+    1. theme-loader.js (head) — realm detection
+    2. React app (Vite bundle) — game UI + canvas
+    3. ambient-effects.js, shared-header.js, shared-chat.js, game-shell.js (body)
+    
+    WHITE-LABEL:
+    Game uses CSS variables from the platform theme system where possible.
+    Canvas colors are self-contained and realm-neutral.
+    Falls back to sensible defaults when platform CSS isn't loaded.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0d12">
+    <title>Bricks & Balls | Arcade</title>
+
+    <!-- ===== Platform CSS (only loads in production, 404s silently in dev) ===== -->
+    <link rel="stylesheet" href="../../css/core/variables.css">
+    <link rel="stylesheet" href="../../css/core/base.css">
+    <link rel="stylesheet" href="../../css/components/shared-header.css">
+    <link rel="stylesheet" href="../../css/components/shared-chat.css">
+    <link rel="stylesheet" href="../../css/components/ambient-effects.css">
+    <link rel="stylesheet" href="../../css/themes/current-theme.css">
+
+    <!-- Config loader (realm settings, feature flags) -->
+    <script src="../../js/theme-loader.js"></script>
+    <script>
+        // Set page title from realm config
+        if (window.THEME_CONFIG) {
+            document.title = 'Bricks & Balls | ' + (window.THEME_CONFIG.siteName || 'Arcade');
+        }
+        window.addEventListener('theme-loaded', function() {
+            if (window.THEME_CONFIG) {
+                document.title = 'Bricks & Balls | ' + (window.THEME_CONFIG.siteName || 'Arcade');
+            }
+        });
+    </script>
+</head>
+<body>
+
+    <!-- React mounts here -->
+    <div id="root"></div>
+
+    <!-- Vite injects the React bundle automatically -->
+    <script type="module" src="/src/main.jsx"></script>
+
+    <!-- ===== Platform Scripts (only load in production) ===== -->
+    <!-- Ambient Effects (skipped on mobile for performance) -->
+    <script>
+        (function() {
+            var touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+            var narrow = window.innerWidth <= 768;
+            if (touch && narrow) {
+                document.body.setAttribute('data-no-ambient', '');
+            } else {
+                var s = document.createElement('script');
+                s.src = '../../js/components/ambient-effects.js';
+                s.onerror = function() { /* Silent fail in dev */ };
+                document.body.appendChild(s);
+            }
+        })();
+    </script>
+
+    <script src="../../js/shared-header.js" onerror="console.log('[BricksBalls] shared-header.js not found — running standalone')"></script>
+    <script src="../../js/shared-chat.js" onerror=""></script>
+    <script src="../../js/game-shell.js" onerror="console.log('[BricksBalls] game-shell.js not found — free mode')"></script>
+
+    <!-- Immersive mode for mobile -->
+    <script>
+        if (window.SharedHeader && window.innerWidth <= 768) {
+            window.SharedHeader.enableImmersiveContent();
+            setTimeout(function() { window.SharedHeader.enterImmersiveMode(); }, 100);
+        }
+    </script>
+
+</body>
+</html>

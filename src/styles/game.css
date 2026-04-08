@@ -1,0 +1,280 @@
+/* File: bricks-balls/src/styles/game.css */
+/* Arcade Layer - Bricks & Balls Styles */
+/* v1.0.0 */
+/*
+ * Uses CSS variables from the platform theme system when available.
+ * Falls back to self-contained defaults for standalone dev mode.
+ *
+ * VARIABLE FALLBACK PATTERN:
+ *   var(--platform-var, fallback-value)
+ *   Platform vars are injected by theme-loader.js in production.
+ */
+
+/* ============================================================
+   SHELL LAYOUT (mirrors game-shell pattern)
+   ============================================================ */
+
+.bb-shell {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
+  height: calc(100dvh - 60px);
+  overflow: hidden;
+  margin-top: 60px;
+  /* Standalone dev: no shared-header, so no margin needed */
+}
+
+/* When shared-header.js adds this class, it means header is present */
+body.has-shared-header .bb-shell {
+  margin-top: 0;
+  height: calc(100vh - 60px);
+  height: calc(100dvh - 60px);
+}
+
+/* Dev standalone: no header class = full viewport */
+body:not(.has-shared-header) .bb-shell {
+  margin-top: 0;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.bb-game-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  min-height: 0;
+  position: relative;
+  z-index: 2;
+  /* Fallback background for dev mode */
+  background: var(--bg-page, #0f1219);
+}
+
+/* ============================================================
+   CANVAS STAGE
+   ============================================================ */
+
+.bb-stage {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  flex: 1;
+  min-height: 0;
+}
+
+.bb-canvas-container {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+
+.bb-canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+}
+
+/* ============================================================
+   HUD BAR
+   ============================================================ */
+
+.bb-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 420px;
+  width: 100%;
+  padding: 8px 12px;
+  font-family: var(--font-display, 'Segoe UI', sans-serif);
+}
+
+.bb-hud-stat {
+  text-align: center;
+}
+
+.bb-hud-label {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary, #7a8194);
+}
+
+.bb-hud-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary, #e0e0e0);
+}
+
+.bb-hud-value.gold {
+  color: var(--brand-secondary, #f5c542);
+}
+
+/* Mobile credit display (synced by game-shell.js) */
+.bb-mobile-credit {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .bb-mobile-credit {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+    color: var(--text-secondary, #aaa);
+  }
+}
+
+/* ============================================================
+   OVERLAYS (Start + Game Over)
+   ============================================================ */
+
+.bb-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 14, 25, 0.9);
+  z-index: 30;
+  border-radius: 8px;
+  padding: 24px;
+}
+
+/* --- Start Screen --- */
+
+.bb-start-title {
+  font-family: var(--font-display, 'Segoe UI', sans-serif);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-primary, #e0e0e0);
+  margin-bottom: 6px;
+}
+
+.bb-start-sub {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #7a8194);
+  text-align: center;
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.bb-cost-info {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #aaa);
+  margin-bottom: 16px;
+}
+
+/* --- Game Over --- */
+
+.bb-go-title {
+  font-family: var(--font-display, 'Segoe UI', sans-serif);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text-primary, #e0e0e0);
+  margin-bottom: 8px;
+}
+
+.bb-go-score {
+  font-size: 2.8rem;
+  font-weight: 700;
+  color: var(--brand-secondary, #f5c542);
+  font-family: var(--font-display, 'Segoe UI', sans-serif);
+}
+
+.bb-go-detail {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #7a8194);
+  margin-top: 6px;
+}
+
+.bb-go-spins {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--brand-primary, #39ff14);
+  margin-top: 16px;
+  font-family: var(--font-display, 'Segoe UI', sans-serif);
+}
+
+.bb-go-spins.zero {
+  color: var(--text-secondary, #7a8194);
+}
+
+.bb-go-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary, #7a8194);
+  margin-top: 4px;
+  font-style: italic;
+}
+
+/* --- Shared Action Button --- */
+
+.bb-action-btn {
+  margin-top: 24px;
+  padding: 14px 36px;
+  border: 2px solid var(--brand-primary, #39ff14);
+  background: rgba(57, 255, 20, 0.08);
+  color: var(--brand-primary, #39ff14);
+  font-family: var(--font-display, 'Segoe UI', sans-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.bb-action-btn:hover {
+  background: rgba(57, 255, 20, 0.2);
+  box-shadow: 0 0 20px rgba(57, 255, 20, 0.25);
+}
+
+.bb-action-btn:active {
+  transform: scale(0.97);
+}
+
+.bb-action-btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* --- Error text --- */
+
+.bb-error {
+  color: #ff6b6b;
+  font-size: 0.8rem;
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* ============================================================
+   MOBILE PERFORMANCE OVERRIDES
+   ============================================================ */
+
+@media (max-width: 768px) {
+  /* Kill ambient particles on game pages */
+  .ambient-particle,
+  .dust-particle,
+  .particle {
+    display: none !important;
+  }
+
+  /* Kill header button shimmer animation */
+  .shared-header-btn::before,
+  .shared-header-dropdown-btn::before,
+  .shared-header-wallet::before {
+    animation: none !important;
+    display: none;
+  }
+
+  /* Fixed background → scroll for mobile perf */
+  body::before {
+    background-attachment: scroll !important;
+  }
+}
